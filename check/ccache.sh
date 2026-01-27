@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -e
 
 SCRIPT_NAME="${0##*/}"
 LOG_DIR="/var/log/cron"

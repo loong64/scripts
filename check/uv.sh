@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -e
 
 SCRIPT_NAME="${0##*/}"
 LOG_DIR="/var/log/cron"
@@ -38,25 +38,25 @@ fi
 
 log "Fetching latest release from ${SOURCE_REPO}"
 
-if ! UV_VERSION=$(gh api "repos/${SOURCE_REPO}/releases/latest" --jq '.tag_name'); then
+if ! VERSION=$(gh api "repos/${SOURCE_REPO}/releases/latest" --jq '.tag_name'); then
     log "ERROR: Failed to fetch version"
     exit 1
 fi
 
-if [[ -z "${UV_VERSION}" ]]; then
+if [[ -z "${VERSION}" ]]; then
     log "ERROR: Empty version string"
     exit 1
 fi
 
-log "Latest version: ${UV_VERSION}"
+log "Latest version: ${VERSION}"
 
 log "Checking asset in target repo: ${TARGET_REPO}"
 
-if ! gh release view "${UV_VERSION}" -R "${TARGET_REPO}" \
+if ! gh release view "${VERSION}" -R "${TARGET_REPO}" \
     --json assets --jq '.assets[].name' 2>/dev/null | grep -q "${ASSET_NAME}"; then
 
     log "Asset not found. Triggering workflow build-binaries.yml"
-    gh workflow run build-binaries.yml -R "${TARGET_REPO}" -f version="${UV_VERSION}"
+    gh workflow run build-binaries.yml -R "${TARGET_REPO}" -f version="${VERSION}"
 
     log "Workflow triggered. Sleeping 15 minutes to avoid cron retrigger."
     sleep 15m
