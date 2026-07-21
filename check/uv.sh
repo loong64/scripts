@@ -55,8 +55,8 @@ log "Checking asset in target repo: ${TARGET_REPO}"
 if ! gh release view "${VERSION}" -R "${TARGET_REPO}" \
     --json assets --jq '.assets[].name' 2>/dev/null | grep -q "${ASSET_NAME}"; then
 
-    log "Asset not found. Triggering workflow build-binaries.yml"
-    gh workflow run build-binaries.yml -R "${TARGET_REPO}" -f version="${VERSION}"
+    log "Asset not found. Triggering workflow build-release-binaries.yml"
+    gh workflow run build-release-binaries.yml -R "${TARGET_REPO}" -f version="${VERSION}"
 
     log "Workflow triggered. Sleeping 15 minutes to avoid cron retrigger."
     sleep 15m
